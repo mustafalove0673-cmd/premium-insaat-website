@@ -420,45 +420,233 @@ const About = () => (
   </section>
 );
 
-const Services = () => (
-  <section className="relative py-24 md:py-32 px-4 bg-zinc-950/50">
-    <div className="max-w-6xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="text-center mb-16"
-      >
-        <h2 className="text-3xl md:text-4xl font-light text-white mb-4">
-          Hizmetler
-        </h2>
-        <p className="text-zinc-400 text-sm max-w-md mx-auto">
-          Her projeye özel çözümler
-        </p>
-      </motion.div>
+const Services = () => {
+  const [activeService, setActiveService] = useState(0);
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {services.map((service, index) => (
+  return (
+    <section className="relative py-24 md:py-32 overflow-hidden">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+          backgroundSize: '40px 40px'
+        }} />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 relative">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-12 md:mb-20"
+        >
+          <h2 className="text-3xl md:text-5xl font-light text-white mb-4">
+            Ne yapıyoruz?
+          </h2>
+          <div className="w-16 h-px bg-gradient-to-r from-zinc-500 to-transparent" />
+        </motion.div>
+
+        {/* Services Grid - Asymmetric */}
+        <div className="grid md:grid-cols-12 gap-4 md:gap-6">
+          {/* Large Card - Konut */}
           <motion.div
-            key={service.id}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
-            whileHover={{ y: -5 }}
-            className="group"
+            transition={{ duration: 0.8, delay: 0.1 }}
+            onMouseEnter={() => setActiveService(0)}
+            className="md:col-span-7 group relative overflow-hidden rounded-3xl aspect-[4/3] md:aspect-auto cursor-pointer"
           >
-            <GlassCard className="p-6 rounded-2xl h-full cursor-pointer hover:border-zinc-700/50 transition-all duration-300">
-              <div className="text-4xl mb-4">{service.icon}</div>
-              <h3 className="text-white font-medium mb-2">{service.title}</h3>
-              <p className="text-zinc-400 text-sm">{service.description}</p>
-            </GlassCard>
+            <img
+              src="/images/projects/project-luxury-villa.png"
+              alt="Konut Projeleri"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              onError={(e) => {
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800';
+              }}
+            />
+            <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent transition-all duration-500 ${activeService === 0 ? 'via-zinc-950/80' : ''}`} />
+
+            {/* Number */}
+            <div className="absolute top-6 left-6 text-8xl md:text-9xl font-light text-white/10 group-hover:text-white/20 transition-colors">
+              01
+            </div>
+
+            {/* Content */}
+            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+              <h3 className={`text-2xl md:text-4xl font-light text-white mb-2 transition-all duration-300 ${activeService === 0 ? 'translate-y-0' : 'translate-y-2'}`}>
+                Konut
+              </h3>
+              <p className={`text-zinc-300 text-sm md:text-base max-w-md transition-all duration-300 ${activeService === 0 ? 'opacity-100 translate-y-0' : 'opacity-60 translate-y-2'}`}>
+                Lüks villa, apartman ve site inşaatı. Hayalinizdeki yaşam alanını tasarlıyoruz.
+              </p>
+            </div>
+
+            {/* Glow Effect */}
+            {activeService === 0 && (
+              <motion.div
+                layoutId="glow"
+                className="absolute inset-0 border-2 border-white/20 rounded-3xl"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              />
+            )}
           </motion.div>
-        ))}
+
+          {/* Small Cards Stack */}
+          <div className="md:col-span-5 flex flex-col gap-4 md:gap-6">
+            {/* Ticari */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              onMouseEnter={() => setActiveService(1)}
+              className="group relative overflow-hidden rounded-3xl flex-1 cursor-pointer"
+            >
+              <img
+                src="/images/projects/project-commercial.png"
+                alt="Ticari Yapılar"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800';
+                }}
+              />
+              <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent transition-all duration-500 ${activeService === 1 ? 'via-zinc-950/70' : ''}`} />
+
+              <div className="absolute top-4 left-4 md:top-6 md:left-6 text-6xl md:text-7xl font-light text-white/10 group-hover:text-white/20 transition-colors">
+                02
+              </div>
+
+              <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
+                <h3 className={`text-xl md:text-2xl font-light text-white mb-1 transition-all duration-300 ${activeService === 1 ? 'translate-y-0' : 'translate-y-1'}`}>
+                  Ticari
+                </h3>
+                <p className={`text-zinc-300 text-xs md:text-sm transition-all duration-300 ${activeService === 1 ? 'opacity-100' : 'opacity-60'}`}>
+                  Ofis, plaza ve alışveriş merkezi projeleri
+                </p>
+              </div>
+
+              {activeService === 1 && (
+                <motion.div
+                  layoutId="glow"
+                  className="absolute inset-0 border-2 border-white/20 rounded-3xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                />
+              )}
+            </motion.div>
+
+            {/* Tadilat */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              onMouseEnter={() => setActiveService(2)}
+              className="group relative overflow-hidden rounded-3xl flex-1 cursor-pointer"
+            >
+              <img
+                src="/images/projects/project-renovation.png"
+                alt="Tadilat"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800';
+                }}
+              />
+              <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent transition-all duration-500 ${activeService === 2 ? 'via-zinc-950/70' : ''}`} />
+
+              <div className="absolute top-4 left-4 md:top-6 md:left-6 text-6xl md:text-7xl font-light text-white/10 group-hover:text-white/20 transition-colors">
+                03
+              </div>
+
+              <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
+                <h3 className={`text-xl md:text-2xl font-light text-white mb-1 transition-all duration-300 ${activeService === 2 ? 'translate-y-0' : 'translate-y-1'}`}>
+                  Tadilat
+                </h3>
+                <p className={`text-zinc-300 text-xs md:text-sm transition-all duration-300 ${activeService === 2 ? 'opacity-100' : 'opacity-60'}`}>
+                  Kapsamlı renovasyon ve restorasyon
+                </p>
+              </div>
+
+              {activeService === 2 && (
+                <motion.div
+                  layoutId="glow"
+                  className="absolute inset-0 border-2 border-white/20 rounded-3xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                />
+              )}
+            </motion.div>
+          </div>
+
+          {/* Wide Card - Mimari */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            onMouseEnter={() => setActiveService(3)}
+            className="md:col-span-12 group relative overflow-hidden rounded-3xl aspect-[21/9] cursor-pointer"
+          >
+            <img
+              src="/images/projects/project-architectural.png"
+              alt="Mimari Tasarım"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              onError={(e) => {
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200';
+              }}
+            />
+            <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent transition-all duration-500 ${activeService === 3 ? 'via-zinc-950/70' : ''}`} />
+
+            <div className="absolute top-6 left-6 md:top-8 md:left-8 text-8xl md:text-9xl font-light text-white/10 group-hover:text-white/20 transition-colors">
+              04
+            </div>
+
+            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <h3 className={`text-2xl md:text-4xl font-light text-white mb-2 transition-all duration-300 ${activeService === 3 ? 'translate-y-0' : 'translate-y-2'}`}>
+                    Mimari Tasarım
+                  </h3>
+                  <p className={`text-zinc-300 text-sm md:text-base max-w-2xl transition-all duration-300 ${activeService === 3 ? 'opacity-100 translate-y-0' : 'opacity-60 translate-y-2'}`}>
+                    Özel proje ve danışmanlık. Yaratıcı ve fonksiyonel mimari çözümler sunuyoruz.
+                  </p>
+                </div>
+
+                {/* CTA Button */}
+                <motion.div
+                  initial={{ x: 20, opacity: 0 }}
+                  whileInView={{ x: 0, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.6 }}
+                >
+                  <GradientButton
+                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="bg-white/10 hover:bg-white/20 border border-white/20"
+                  >
+                    Projeni konuşalım
+                    <ArrowRight className="w-4 h-4" />
+                  </GradientButton>
+                </motion.div>
+              </div>
+            </div>
+
+            {activeService === 3 && (
+              <motion.div
+                layoutId="glow"
+                className="absolute inset-0 border-2 border-white/20 rounded-3xl"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              />
+            )}
+          </motion.div>
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const Projects = () => {
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
