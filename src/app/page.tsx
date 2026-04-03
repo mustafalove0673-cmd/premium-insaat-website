@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Phone, MapPin, MessageCircle, Send, X, ArrowRight, ChevronRight, Play, Heart } from 'lucide-react';
+import { motion, useScroll, useTransform, AnimatePresence, useSpring } from 'framer-motion';
+import { Phone, MapPin, MessageCircle, Send, ArrowRight, Play, Heart, Star, Building2, Award, Users, Calendar } from 'lucide-react';
 
 // Schema.org JSON-LD
 const schema = {
@@ -27,330 +27,192 @@ const schema = {
 };
 
 export default function Home() {
+  const { scrollY } = useScroll();
+  const backgroundY = useSpring(useTransform(scrollY, [0, 1000], [0, 300]), { stiffness: 100, damping: 30 });
+
   useEffect(() => {
-    // Add Schema.org JSON-LD
     const script = document.createElement('script');
     script.type = 'application/ld+json';
     script.text = JSON.stringify(schema);
     document.head.appendChild(script);
-
-    return () => {
-      document.head.removeChild(script);
-    };
+    return () => document.head.removeChild(script);
   }, []);
 
   return (
     <>
-      <main className="min-h-screen bg-zinc-950 text-white">
+      {/* Fixed Background */}
+      <motion.div
+        style={{ y: backgroundY }}
+        className="fixed inset-0 -z-10"
+      >
+        <img
+          src="/images/projects/hero-drone.png"
+          alt="Background"
+          className="w-full h-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/90 via-zinc-950/95 to-zinc-950" />
+      </motion.div>
+
+      <main className="min-h-screen bg-transparent text-white">
         <Hero />
+        <PromoBanner />
         <About />
         <Services />
-        <UnifiedGridSection />
+        <ProjectsShowcase />
+        <StatsSection />
+        <TestimonialsGrid />
+        <ContactSection />
         <Footer />
       </main>
-      <WhatsAppFloat />
-      <SmartCTA />
+
+      {/* Mobile Bottom Bar - Round Colored Buttons */}
       <MobileBottomBar />
-      <Chatbot />
-      <FOMONotification />
     </>
   );
 }
 
-// Types
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  image: string;
-}
-
-interface Service {
-  id: number;
-  title: string;
-  description: string;
-  icon: string;
-}
-
-interface Testimonial {
-  id: number;
-  name: string;
-  project: string;
-  text: string;
-  rating: number;
-}
-
-// Data
-const projects: Project[] = [
-  {
-    id: 1,
-    title: 'Serafe Residence',
-    category: 'Luxury Residential',
-    image: '/images/projects/project-luxury-villa.png'
-  },
-  {
-    id: 2,
-    title: 'Skyline Tower',
-    category: 'Commercial',
-    image: '/images/projects/project-commercial.png'
-  },
-  {
-    id: 3,
-    title: 'Modern Renovation',
-    category: 'Renovation',
-    image: '/images/projects/project-renovation.png'
-  },
-  {
-    id: 4,
-    title: 'Art Museum',
-    category: 'Architectural',
-    image: '/images/projects/project-architectural.png'
-  }
-];
-
-const services: Service[] = [
-  {
-    id: 1,
-    title: 'Konut Projeleri',
-    description: 'Lüks villa, apartman ve site inşaatı',
-    icon: '🏠'
-  },
-  {
-    id: 2,
-    title: 'Ticari Yapılar',
-    description: 'Ofis, plaza ve alışveriş merkezi',
-    icon: '🏢'
-  },
-  {
-    id: 3,
-    title: 'Tadilat',
-    description: 'Kapsamlı renovasyon ve restorasyon',
-    icon: '🔧'
-  },
-  {
-    id: 4,
-    title: 'Mimari Tasarım',
-    description: 'Özel proje ve danışmanlık',
-    icon: '📐'
-  }
-];
-
-const testimonials: Testimonial[] = [
-  {
-    id: 1,
-    name: 'Ahmet Yılmaz',
-    project: 'Serafe Residence',
-    text: 'Hayalindeki evi tam olarak istediğim gibi teslim ettiler.',
-    rating: 5
-  },
-  {
-    id: 2,
-    name: 'Ayşe Demir',
-    project: 'Modern Renovation',
-    text: 'Profesyonel ekip, zamanında teslim, mükemmel işçilik.',
-    rating: 5
-  },
-  {
-    id: 3,
-    name: 'Mehmet Kaya',
-    project: 'Skyline Tower',
-    text: 'Ticari projemizi hayata geçiren en iyi firma.',
-    rating: 5
-  }
-];
-
-// Components
-const GradientButton = ({ children, onClick, className = '' }: { children: React.ReactNode; onClick?: () => void; className?: string }) => (
-  <motion.button
-    whileHover={{ scale: 1.05 }}
-    whileTap={{ scale: 0.95 }}
-    onClick={onClick}
-    className={`
-      relative px-6 py-2.5 rounded-full text-sm font-medium
-      bg-gradient-to-r from-zinc-700 via-zinc-600 to-zinc-700
-      text-white overflow-hidden group
-      hover:shadow-[0_0_30px_rgba(120,120,120,0.3)]
-      transition-all duration-300
-      ${className}
-    `}
-  >
-    <span className="relative z-10 flex items-center gap-2">
-      {children}
-    </span>
-    <div className="absolute inset-0 bg-gradient-to-r from-zinc-600 via-zinc-500 to-zinc-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-  </motion.button>
-);
-
-const GlassCard = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div
-    className={`
-      relative backdrop-blur-xl bg-zinc-900/30
-      border border-zinc-800/50
-      ${className}
-    `}
-  >
-    <div className="absolute inset-0 bg-gradient-to-br from-zinc-800/20 via-transparent to-zinc-900/20 pointer-events-none" />
-    {children}
-  </div>
-);
-
-const FOMONotification = () => {
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: 'İstanbul\'dan biri teklif aldı', time: '2 dk önce' },
-    { id: 2, text: 'Ankara\'dan bir proje başladı', time: '5 dk önce' },
-    { id: 3, text: 'İzmir\'den villa talebi', time: '8 dk önce' }
-  ]);
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrent(prev => (prev + 1) % notifications.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [notifications.length]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="fixed bottom-24 left-6 z-50 max-w-xs"
-    >
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 20 }}
-          transition={{ duration: 0.3 }}
-          className="flex items-center gap-3 px-4 py-2.5 rounded-full bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/50 text-zinc-300 text-xs"
-        >
-          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-          <span>{notifications[current].text}</span>
-          <span className="text-zinc-500">{notifications[current].time}</span>
-        </motion.div>
-      </AnimatePresence>
-    </motion.div>
-  );
-};
-
-const WhatsAppFloat = () => {
-  const whatsappNumber = '905551234567';
-  const message = encodeURIComponent('Merhaba, projem hakkında bilgi almak istiyorum.');
-
-  return (
-    <motion.a
-      href={`https://wa.me/${whatsappNumber}?text=${message}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-lg hover:shadow-green-500/30 transition-shadow"
-    >
-      <MessageCircle className="w-6 h-6 text-white" />
-    </motion.a>
-  );
-};
-
-const SmartCTA = () => {
-  const { scrollY } = useScroll();
-  const scale = useTransform(scrollY, [0, 300], [1, 1.3]);
-  const opacity = useTransform(scrollY, [0, 200], [1, 0]);
-
-  return (
-    <motion.div
-      style={{ scale, opacity }}
-      className="hidden md:block fixed bottom-6 right-24 z-50"
-    >
-      <GradientButton onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>
-        Teklif Al
-      </GradientButton>
-    </motion.div>
-  );
-};
-
-const MobileBottomBar = () => (
-  <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-zinc-900/95 backdrop-blur-xl border-t border-zinc-800/50">
-    <div className="flex items-center justify-around py-3 px-4">
-      <a href="tel:+905551234567" className="flex flex-col items-center gap-1 text-zinc-400 hover:text-white transition-colors">
-        <Phone className="w-5 h-5" />
-        <span className="text-xs">Ara</span>
-      </a>
-      <a
-        href="https://wa.me/905551234567?text=Merhaba%2C%20projem%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex flex-col items-center gap-1 text-zinc-400 hover:text-green-500 transition-colors"
-      >
-        <MessageCircle className="w-5 h-5" />
-        <span className="text-xs">WhatsApp</span>
-      </a>
-      <button
-        onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-        className="flex flex-col items-center gap-1 text-zinc-400 hover:text-white transition-colors"
-      >
-        <Send className="w-5 h-5" />
-        <span className="text-xs">Teklif</span>
-      </button>
-    </div>
-  </div>
-);
-
+// ==================== HERO SECTION ====================
 const Hero = () => {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 500], [0, 200]);
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
   return (
-    <section className="relative h-screen overflow-hidden">
-      {/* Background Image */}
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Animated Particles */}
+      <div className="absolute inset-0">
+        {[...Array(20)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 bg-white/30 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              y: [0, -100, 0],
+              opacity: [0, 1, 0],
+              scale: [0, 1, 0],
+            }}
+            transition={{
+              duration: 3 + Math.random() * 2,
+              repeat: Infinity,
+              delay: Math.random() * 2,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Background Image with Parallax */}
       <motion.div style={{ y }} className="absolute inset-0">
         <img
           src="/images/projects/hero-drone.png"
           alt="Luxury Construction"
           className="w-full h-full object-cover"
-          onError={(e) => {
-            e.currentTarget.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920';
-          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/60 via-zinc-950/40 to-zinc-950" />
+        <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/70 via-zinc-950/60 to-zinc-950" />
       </motion.div>
 
-      {/* Content */}
+      {/* Hero Content */}
       <motion.div
         style={{ opacity }}
-        className="relative h-full flex flex-col items-center justify-center text-center px-4"
+        className="relative z-10 text-center px-4 max-w-7xl mx-auto"
       >
+        {/* Top Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.2 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 mb-8"
         >
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-light text-white mb-6 tracking-tight">
-            <span className="block">Düşündüğünden</span>
-            <span className="block font-normal">daha fazlası</span>
-          </h1>
+          <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+          <span className="text-sm text-white/80">28 Yıllık Tecrübe • 150+ Proje</span>
         </motion.div>
 
+        {/* Main Headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.4 }}
+          className="text-5xl md:text-7xl lg:text-9xl font-light text-white mb-6 leading-tight"
+        >
+          <span className="block">Hayalinizdeki</span>
+          <span className="block font-bold bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+            Mekanı İnşa Ediyoruz
+          </span>
+        </motion.h1>
+
+        {/* Subtitle */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="text-zinc-300 text-sm md:text-base max-w-md mb-8"
+          transition={{ duration: 1, delay: 0.6 }}
+          className="text-xl md:text-2xl text-zinc-300 mb-12 max-w-3xl mx-auto leading-relaxed"
         >
-          Premium inşaat ve mimari çözümler
+          1995'ten beri lüks konut, ticari yapı ve mimari projelerde
+          <span className="text-white font-medium"> kalite</span> ve
+          <span className="text-white font-medium"> estetiği</span> bir araya getiriyoruz.
         </motion.p>
 
+        {/* CTA Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.8 }}
+          className="flex flex-col sm:flex-row gap-4 justify-center items-center"
         >
-          <GradientButton onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}>
-            Projeler
-            <ArrowRight className="w-4 h-4" />
-          </GradientButton>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            className="relative px-8 py-4 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white font-medium overflow-hidden group shadow-lg shadow-orange-500/30"
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              Ücretsiz Teklif Al
+              <Send className="w-5 h-5" />
+            </span>
+            <div className="absolute inset-0 bg-gradient-to-r from-red-500 via-orange-500 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          </motion.button>
+
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-8 py-4 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white font-medium hover:bg-white/20 transition-all"
+          >
+            Projeleri İncele
+            <ArrowRight className="w-5 h-5 inline ml-2" />
+          </motion.button>
+        </motion.div>
+
+        {/* Trust Indicators */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1 }}
+          className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
+        >
+          {[
+            { icon: <Building2 />, label: '150+ Proje', sub: 'Tamamlandı' },
+            { icon: <Users />, label: '500+ Müşteri', sub: 'Memnun' },
+            { icon: <Award />, label: '28 Yıl', sub: 'Deneyim' },
+            { icon: <Calendar />, label: '2025', sub: 'Devam Ediyor' },
+          ].map((item, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 1.2 + i * 0.1 }}
+              className="text-center"
+            >
+              <div className="w-12 h-12 mx-auto mb-2 rounded-full bg-white/10 flex items-center justify-center text-white">
+                {item.icon}
+              </div>
+              <div className="text-white font-semibold">{item.label}</div>
+              <div className="text-zinc-400 text-sm">{item.sub}</div>
+            </motion.div>
+          ))}
         </motion.div>
       </motion.div>
 
@@ -358,75 +220,211 @@ const Hero = () => {
       <motion.div
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 text-zinc-400"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
-        <ChevronRight className="w-6 h-6 rotate-90" />
+        <span className="text-zinc-400 text-sm">Keşfet</span>
+        <ArrowRight className="w-5 h-5 text-zinc-400 rotate-90" />
       </motion.div>
     </section>
   );
 };
 
-const About = () => (
-  <section className="relative py-24 md:py-32 px-4 overflow-hidden">
-    <div className="max-w-6xl mx-auto">
-      <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="relative"
-        >
-          <img
-            src="/images/projects/construction-site.png"
-            alt="Construction Site"
-            className="w-full h-80 md:h-96 object-cover rounded-2xl"
-            onError={(e) => {
-              e.currentTarget.src = 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800';
-            }}
-          />
-          <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-gradient-to-br from-zinc-800 to-zinc-900 rounded-2xl -z-10" />
-        </motion.div>
+// ==================== PROMO BANNER ====================
+const PromoBanner = () => (
+  <section className="relative py-6 px-4 border-y border-white/10 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10">
+    <div className="max-w-7xl mx-auto">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="flex flex-col md:flex-row items-center justify-between gap-4"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center animate-pulse">
+            <Star className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h3 className="text-white font-semibold">Yılın Özel Fırsatı!</h3>
+            <p className="text-zinc-300 text-sm">Bu ay proje yaptırana %10 indirim</p>
+          </div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="space-y-6"
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+          className="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-red-500 text-white font-medium shadow-lg shadow-orange-500/30"
         >
-          <h2 className="text-3xl md:text-4xl font-light text-white">
-            Hakkımızda
-          </h2>
-          <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
-            1995'ten bu yana premium inşaat projeleri hayata geçiriyoruz. Her projede kalite,
-            estetik ve fonksiyonelliği bir araya getiriyoruz.
-          </p>
-          <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
-            Konuttan ticari yapılara, tadilattan mimari tasarıma kadar geniş hizmet yelpazesiyle
-            hayalinizdeki projeyi gerçeğe dönüştürüyoruz.
-          </p>
-          <GradientButton onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>
-            İletişime Geç
-            <ArrowRight className="w-4 h-4" />
-          </GradientButton>
-        </motion.div>
-      </div>
+          Hemen İletişime Geç
+        </motion.button>
+      </motion.div>
     </div>
   </section>
 );
 
+// ==================== ABOUT SECTION ====================
+const About = () => {
+  return (
+    <section className="relative py-24 md:py-32 px-4 overflow-hidden">
+      {/* Decorative Elements */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl" />
+
+      <div className="max-w-7xl mx-auto relative">
+        <div className="grid lg:grid-cols-2 gap-12 md:gap-16 items-center">
+          {/* Image Side */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1 }}
+            className="relative"
+          >
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+              <img
+                src="/images/projects/construction-site.png"
+                alt="About Us"
+                className="w-full h-[500px] object-cover"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800';
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 to-transparent" />
+
+              {/* Floating Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.5, duration: 0.8 }}
+                className="absolute bottom-8 left-8 right-8 p-6 rounded-2xl bg-zinc-900/90 backdrop-blur-xl border border-zinc-800/50"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center text-2xl font-bold">
+                    28
+                  </div>
+                  <div>
+                    <div className="text-white font-semibold text-lg">Yıllık Deneyim</div>
+                    <div className="text-zinc-400">1995'ten beri</div>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Content Side */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.2 }}
+            className="space-y-8"
+          >
+            <div>
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-light text-white mb-6">
+                Biz <span className="font-semibold text-amber-500">Kimiz?</span>
+              </h2>
+              <p className="text-xl text-zinc-300 leading-relaxed">
+                1995'ten bu yana premium inşaat projelerinde güvenilir bir partner olduk.
+                Her projede kalite, estetik ve fonksiyonelliği bir araya getiriyoruz.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6">
+              {[
+                { title: 'Kalite', desc: 'En yüksek standartlar' },
+                { title: 'Güven', desc: '28 yıllık itibar' },
+                { title: 'Zaman', desc: 'Vaktinde teslim' },
+                { title: 'Tasarım', desc: 'Mimari mükemmellik' },
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.6 + i * 0.1 }}
+                  className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-amber-500/50 transition-colors"
+                >
+                  <h3 className="text-white font-semibold mb-1">{item.title}</h3>
+                  <p className="text-zinc-400 text-sm">{item.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-8 py-4 rounded-full bg-white text-zinc-950 font-semibold hover:bg-zinc-200 transition-colors"
+            >
+              Hikayemizi Keşfet
+              <ArrowRight className="w-5 h-5 inline ml-2" />
+            </motion.button>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ==================== SERVICES SECTION ====================
 const Services = () => {
+  const services = [
+    {
+      title: 'Konut Projeleri',
+      description: 'Lüks villa, apartman ve site inşaatı. Hayalinizdeki yaşam alanını tasarlıyoruz.',
+      icon: '🏠',
+      features: ['Villa İnşaatı', 'Apartman', 'Site Projeleri', 'Lüks Daireler'],
+      image: '/images/projects/project-luxury-villa.png'
+    },
+    {
+      title: 'Ticari Yapılar',
+      description: 'Ofis, plaza ve alışveriş merkezi projeleri. İş dünyası için profesyonel çözümler.',
+      icon: '🏢',
+      features: ['Ofis Binaları', 'Plazalar', 'AVM', 'Mağazalar'],
+      image: '/images/projects/project-commercial.png'
+    },
+    {
+      title: 'Tadilat',
+      description: 'Kapsamlı renovasyon ve restorasyon hizmetleri. Mevcut mekanlarınızı yeniliyoruz.',
+      icon: '🔧',
+      features: ['İç Tasarım', 'Yenileme', 'Restorasyon', 'Modernizasyon'],
+      image: '/images/projects/project-renovation.png'
+    },
+    {
+      title: 'Mimari Tasarım',
+      description: 'Özel proje ve danışmanlık. Yaratıcı ve fonksiyonel mimari çözümler.',
+      icon: '📐',
+      features: ['Konsept Tasarım', 'Proje Çizimi', 'Danışmanlık', '3D Görselleştirme'],
+      image: '/images/projects/project-architectural.png'
+    },
+  ];
+
   const [activeService, setActiveService] = useState(0);
 
   return (
-    <section className="relative py-24 md:py-32 overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-          backgroundSize: '40px 40px'
-        }} />
+    <section className="relative py-24 md:py-32 overflow-hidden bg-zinc-950/50">
+      {/* Animated Background */}
+      <div className="absolute inset-0">
+        {[...Array(10)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-32 h-32 border border-amber-500/10 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              scale: [1, 1.2, 1],
+              rotate: [0, 180, 360],
+            }}
+            transition={{
+              duration: 10 + i,
+              repeat: Infinity,
+              ease: 'linear',
+            }}
+          />
+        ))}
       </div>
 
       <div className="max-w-7xl mx-auto px-4 relative">
@@ -435,384 +433,446 @@ const Services = () => {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-12 md:mb-20"
+          className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-5xl font-light text-white mb-4">
-            Ne yapıyoruz?
+          <h2 className="text-5xl md:text-7xl font-light text-white mb-6">
+            Ne <span className="font-semibold bg-gradient-to-r from-amber-500 to-red-500 bg-clip-text text-transparent">Yapıyoruz?</span>
           </h2>
-          <div className="w-16 h-px bg-gradient-to-r from-zinc-500 to-transparent" />
+          <p className="text-xl text-zinc-300 max-w-2xl mx-auto">
+            Her projeye özel, her detayı düşünülmüş çözümler sunuyoruz
+          </p>
         </motion.div>
 
-        {/* Services Grid - Asymmetric */}
-        <div className="grid md:grid-cols-12 gap-4 md:gap-6">
-          {/* Large Card - Konut */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            onMouseEnter={() => setActiveService(0)}
-            className="md:col-span-7 group relative overflow-hidden rounded-3xl aspect-[4/3] md:aspect-auto cursor-pointer"
-          >
-            <img
-              src="/images/projects/project-luxury-villa.png"
-              alt="Konut Projeleri"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              onError={(e) => {
-                e.currentTarget.src = 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800';
-              }}
-            />
-            <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent transition-all duration-500 ${activeService === 0 ? 'via-zinc-950/80' : ''}`} />
-
-            {/* Number */}
-            <div className="absolute top-6 left-6 text-8xl md:text-9xl font-light text-white/10 group-hover:text-white/20 transition-colors">
-              01
-            </div>
-
-            {/* Content */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
-              <h3 className={`text-2xl md:text-4xl font-light text-white mb-2 transition-all duration-300 ${activeService === 0 ? 'translate-y-0' : 'translate-y-2'}`}>
-                Konut
-              </h3>
-              <p className={`text-zinc-300 text-sm md:text-base max-w-md transition-all duration-300 ${activeService === 0 ? 'opacity-100 translate-y-0' : 'opacity-60 translate-y-2'}`}>
-                Lüks villa, apartman ve site inşaatı. Hayalinizdeki yaşam alanını tasarlıyoruz.
-              </p>
-            </div>
-
-            {/* Glow Effect */}
-            {activeService === 0 && (
-              <motion.div
-                layoutId="glow"
-                className="absolute inset-0 border-2 border-white/20 rounded-3xl"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              />
-            )}
-          </motion.div>
-
-          {/* Small Cards Stack */}
-          <div className="md:col-span-5 flex flex-col gap-4 md:gap-6">
-            {/* Ticari */}
+        {/* Services Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {services.map((service, index) => (
             <motion.div
+              key={index}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              onMouseEnter={() => setActiveService(1)}
-              className="group relative overflow-hidden rounded-3xl flex-1 cursor-pointer"
+              transition={{ duration: 0.8, delay: index * 0.1 }}
+              onMouseEnter={() => setActiveService(index)}
+              className="group relative"
             >
-              <img
-                src="/images/projects/project-commercial.png"
-                alt="Ticari Yapılar"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                onError={(e) => {
-                  e.currentTarget.src = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800';
-                }}
-              />
-              <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent transition-all duration-500 ${activeService === 1 ? 'via-zinc-950/70' : ''}`} />
-
-              <div className="absolute top-4 left-4 md:top-6 md:left-6 text-6xl md:text-7xl font-light text-white/10 group-hover:text-white/20 transition-colors">
-                02
-              </div>
-
-              <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
-                <h3 className={`text-xl md:text-2xl font-light text-white mb-1 transition-all duration-300 ${activeService === 1 ? 'translate-y-0' : 'translate-y-1'}`}>
-                  Ticari
-                </h3>
-                <p className={`text-zinc-300 text-xs md:text-sm transition-all duration-300 ${activeService === 1 ? 'opacity-100' : 'opacity-60'}`}>
-                  Ofis, plaza ve alışveriş merkezi projeleri
-                </p>
-              </div>
-
-              {activeService === 1 && (
-                <motion.div
-                  layoutId="glow"
-                  className="absolute inset-0 border-2 border-white/20 rounded-3xl"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                />
-              )}
-            </motion.div>
-
-            {/* Tadilat */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              onMouseEnter={() => setActiveService(2)}
-              className="group relative overflow-hidden rounded-3xl flex-1 cursor-pointer"
-            >
-              <img
-                src="/images/projects/project-renovation.png"
-                alt="Tadilat"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                onError={(e) => {
-                  e.currentTarget.src = 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800';
-                }}
-              />
-              <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent transition-all duration-500 ${activeService === 2 ? 'via-zinc-950/70' : ''}`} />
-
-              <div className="absolute top-4 left-4 md:top-6 md:left-6 text-6xl md:text-7xl font-light text-white/10 group-hover:text-white/20 transition-colors">
-                03
-              </div>
-
-              <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
-                <h3 className={`text-xl md:text-2xl font-light text-white mb-1 transition-all duration-300 ${activeService === 2 ? 'translate-y-0' : 'translate-y-1'}`}>
-                  Tadilat
-                </h3>
-                <p className={`text-zinc-300 text-xs md:text-sm transition-all duration-300 ${activeService === 2 ? 'opacity-100' : 'opacity-60'}`}>
-                  Kapsamlı renovasyon ve restorasyon
-                </p>
-              </div>
-
-              {activeService === 2 && (
-                <motion.div
-                  layoutId="glow"
-                  className="absolute inset-0 border-2 border-white/20 rounded-3xl"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                />
-              )}
-            </motion.div>
-          </div>
-
-          {/* Wide Card - Mimari */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            onMouseEnter={() => setActiveService(3)}
-            className="md:col-span-12 group relative overflow-hidden rounded-3xl aspect-[21/9] cursor-pointer"
-          >
-            <img
-              src="/images/projects/project-architectural.png"
-              alt="Mimari Tasarım"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              onError={(e) => {
-                e.currentTarget.src = 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200';
-              }}
-            />
-            <div className={`absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent transition-all duration-500 ${activeService === 3 ? 'via-zinc-950/70' : ''}`} />
-
-            <div className="absolute top-6 left-6 md:top-8 md:left-8 text-8xl md:text-9xl font-light text-white/10 group-hover:text-white/20 transition-colors">
-              04
-            </div>
-
-            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-                <div>
-                  <h3 className={`text-2xl md:text-4xl font-light text-white mb-2 transition-all duration-300 ${activeService === 3 ? 'translate-y-0' : 'translate-y-2'}`}>
-                    Mimari Tasarım
-                  </h3>
-                  <p className={`text-zinc-300 text-sm md:text-base max-w-2xl transition-all duration-300 ${activeService === 3 ? 'opacity-100 translate-y-0' : 'opacity-60 translate-y-2'}`}>
-                    Özel proje ve danışmanlık. Yaratıcı ve fonksiyonel mimari çözümler sunuyoruz.
-                  </p>
+              <div className="relative h-full min-h-[450px] rounded-3xl overflow-hidden bg-zinc-900/50 border border-zinc-800/50 backdrop-blur-xl transition-all duration-500 hover:border-amber-500/50">
+                {/* Background Image */}
+                <div className="absolute inset-0">
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-40 group-hover:opacity-60"
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/90 via-zinc-950/70 to-zinc-950" />
                 </div>
 
-                {/* CTA Button */}
-                <motion.div
-                  initial={{ x: 20, opacity: 0 }}
-                  whileInView={{ x: 0, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.6 }}
-                >
-                  <GradientButton
-                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                    className="bg-white/10 hover:bg-white/20 border border-white/20"
+                {/* Content */}
+                <div className="relative h-full p-6 flex flex-col">
+                  {/* Icon */}
+                  <motion.div
+                    initial={{ scale: 0, rotate: -180 }}
+                    whileInView={{ scale: 1, rotate: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + index * 0.1, type: 'spring' }}
+                    className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center text-3xl mb-6"
                   >
-                    Projeni konuşalım
-                    <ArrowRight className="w-4 h-4" />
-                  </GradientButton>
-                </motion.div>
-              </div>
-            </div>
+                    {service.icon}
+                  </motion.div>
 
-            {activeService === 3 && (
-              <motion.div
-                layoutId="glow"
-                className="absolute inset-0 border-2 border-white/20 rounded-3xl"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              />
-            )}
-          </motion.div>
+                  {/* Title */}
+                  <h3 className="text-2xl font-semibold text-white mb-4">{service.title}</h3>
+
+                  {/* Description */}
+                  <p className="text-zinc-300 text-sm mb-6 flex-grow">{service.description}</p>
+
+                  {/* Features List */}
+                  <ul className="space-y-2">
+                    {service.features.map((feature, i) => (
+                      <motion.li
+                        key={i}
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.5 + index * 0.1 + i * 0.05 }}
+                        className="flex items-center gap-2 text-zinc-400 text-sm"
+                      >
+                        <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        {feature}
+                      </motion.li>
+                    ))}
+                  </ul>
+
+                  {/* Glow Effect */}
+                  {activeService === index && (
+                    <motion.div
+                      layoutId="service-glow"
+                      className="absolute inset-0 rounded-3xl bg-gradient-to-br from-amber-500/10 to-red-500/10"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                    />
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
   );
 };
 
+// ==================== PROJECTS SHOWCASE ====================
 const ProjectsShowcase = () => {
   const [activeProject, setActiveProject] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8 }}
-      className="relative h-full min-h-[500px] group"
-    >
-      {/* Project Image */}
-      <div className="absolute inset-0 rounded-3xl overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={activeProject}
-            initial={{ opacity: 0, scale: 1.1 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.6 }}
-            src={projects[activeProject].image}
-            alt={projects[activeProject].title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.currentTarget.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800';
-            }}
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
-      </div>
-
-      {/* Project Info */}
-      <motion.div
-        key={`info-${activeProject}`}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="absolute bottom-0 left-0 right-0 p-8"
-      >
-        <div className="text-zinc-400 text-sm mb-2">{projects[activeProject].category}</div>
-        <h3 className="text-white text-3xl md:text-4xl font-light mb-4">{projects[activeProject].title}</h3>
-
-        {/* Navigation Dots */}
-        <div className="flex gap-2">
-          {projects.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setActiveProject(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${activeProject === index ? 'w-8 bg-white' : 'bg-white/30 hover:bg-white/50'}`}
-            />
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Number */}
-      <div className="absolute top-6 left-6 text-9xl font-light text-white/10">
-        {String(activeProject + 1).padStart(2, '0')}
-      </div>
-    </motion.div>
-  );
-};
-
-const TestimonialsSlider = () => {
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const projects = [
+    { title: 'Serafe Residence', category: 'Luxury Residential', image: '/images/projects/project-luxury-villa.png', year: '2024' },
+    { title: 'Skyline Tower', category: 'Commercial', image: '/images/projects/project-commercial.png', year: '2023' },
+    { title: 'Modern Renovation', category: 'Renovation', image: '/images/projects/project-renovation.png', year: '2024' },
+    { title: 'Art Museum', category: 'Architectural', image: '/images/projects/project-architectural.png', year: '2023' },
+  ];
 
   useEffect(() => {
+    if (!autoPlay) return;
     const interval = setInterval(() => {
-      setActiveTestimonial(prev => (prev + 1) % testimonials.length);
+      setActiveProject(prev => (prev + 1) % projects.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [autoPlay, projects.length]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay: 0.1 }}
-      className="relative h-full min-h-[500px] flex flex-col justify-between p-8"
-    >
-      <div>
-        <div className="flex gap-1 mb-6">
-          {[...Array(testimonials[activeTestimonial].rating)].map((_, i) => (
-            <Heart key={i} className="w-5 h-5 fill-white text-white" />
-          ))}
+    <section id="projects" className="relative py-24 md:py-32 overflow-hidden">
+      {/* Light Effects */}
+      <div className="absolute inset-0">
+        <motion.div
+          className="absolute top-1/4 left-1/4 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
+        <motion.div
+          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.3, 1],
+            opacity: [0.2, 0.4, 0.2],
+          }}
+          transition={{
+            duration: 5,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 1,
+          }}
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 relative">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-5xl md:text-7xl font-light text-white mb-6">
+            <span className="font-semibold bg-gradient-to-r from-amber-500 to-red-500 bg-clip-text text-transparent">Projelerimiz</span>
+          </h2>
+          <p className="text-xl text-zinc-300 max-w-2xl mx-auto">
+            Tamamlanan şaheserlerimiz ve devam eden projelerimiz
+          </p>
+        </motion.div>
+
+        {/* Main Project Display */}
+        <div className="relative mb-12">
+          <motion.div
+            key={activeProject}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ duration: 0.8 }}
+            className="relative rounded-3xl overflow-hidden aspect-[21/9] shadow-2xl"
+          >
+            <img
+              src={projects[activeProject].image}
+              alt={projects[activeProject].title}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200';
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent" />
+
+            {/* Project Info Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <div className="flex items-center gap-4 mb-4">
+                  <span className="px-4 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold text-sm">
+                    {projects[activeProject].category}
+                  </span>
+                  <span className="text-zinc-400">{projects[activeProject].year}</span>
+                </div>
+                <h3 className="text-4xl md:text-5xl lg:text-6xl font-light text-white mb-4">
+                  {projects[activeProject].title}
+                </h3>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setAutoPlay(!autoPlay)}
+                    className="px-4 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-sm hover:bg-white/20 transition-colors"
+                  >
+                    {autoPlay ? 'Durdur' : 'Oynat'}
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Floating Particles */}
+            {[...Array(5)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 bg-amber-500 rounded-full"
+                style={{
+                  left: `${20 + i * 15}%`,
+                  top: `${30 + Math.random() * 40}%`,
+                }}
+                animate={{
+                  y: [0, -20, 0],
+                  opacity: [0, 1, 0],
+                  scale: [0, 1, 0],
+                }}
+                transition={{
+                  duration: 2 + i * 0.5,
+                  repeat: Infinity,
+                  delay: i * 0.3,
+                }}
+              />
+            ))}
+          </motion.div>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTestimonial}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            <p className="text-zinc-200 text-lg md:text-xl leading-relaxed mb-8">
-              "{testimonials[activeTestimonial].text}"
-            </p>
-            <div>
-              <div className="text-white font-medium text-lg">{testimonials[activeTestimonial].name}</div>
-              <div className="text-zinc-500 text-sm">{testimonials[activeTestimonial].project}</div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        {/* Project Thumbnails */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {projects.map((project, index) => (
+            <motion.button
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.5 + index * 0.1 }}
+              onClick={() => setActiveProject(index)}
+              className={`relative rounded-2xl overflow-hidden aspect-video transition-all duration-300 ${
+                activeProject === index ? 'ring-4 ring-amber-500' : 'ring-2 ring-transparent'
+              }`}
+            >
+              <img
+                src={project.image}
+                alt={project.title}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400';
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 to-transparent" />
+              <div className="absolute bottom-2 left-2 right-2">
+                <div className="text-white text-xs font-medium truncate">{project.title}</div>
+              </div>
+              {activeProject === index && (
+                <motion.div
+                  layoutId="project-indicator"
+                  className="absolute inset-0 bg-amber-500/20"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                />
+              )}
+            </motion.button>
+          ))}
+        </div>
       </div>
-
-      {/* Dots */}
-      <div className="flex gap-2 mt-8">
-        {testimonials.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setActiveTestimonial(index)}
-            className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTestimonial === index ? 'w-8 bg-white' : 'bg-white/30 hover:bg-white/50'}`}
-          />
-        ))}
-      </div>
-
-      {/* Decorative Quote */}
-      <div className="absolute top-6 right-8 text-8xl font-light text-white/5">"</div>
-    </motion.div>
+    </section>
   );
 };
 
-const StatsCard = () => {
+// ==================== STATS SECTION ====================
+const StatsSection = () => {
   const stats = [
-    { value: '150+', label: 'Proje' },
-    { value: '28', label: 'Yıl' },
-    { value: '500+', label: 'Müşteri' },
-    { value: '12', label: 'Şehir' }
+    { value: '150+', label: 'Tamamlanan Proje', icon: <Building2 /> },
+    { value: '28', label: 'Yıllık Deneyim', icon: <Calendar /> },
+    { value: '500+', label: 'Mutlu Müşteri', icon: <Users /> },
+    { value: '12', label: 'Şehir', icon: <MapPin /> },
   ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay: 0.2 }}
-      className="relative h-full min-h-[500px] flex items-center justify-center"
-    >
-      <div className="grid grid-cols-2 gap-6 md:gap-8 w-full p-8">
-        {stats.map((stat, index) => (
+    <section className="relative py-24 md:py-32 overflow-hidden bg-gradient-to-br from-amber-500/10 via-zinc-950 to-red-500/10">
+      {/* Animated Background */}
+      <div className="absolute inset-0">
+        {[...Array(15)].map((_, i) => (
           <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
-            className="text-center"
-          >
-            <div className="text-5xl md:text-6xl lg:text-7xl font-light text-white mb-2">
-              {stat.value}
-            </div>
-            <div className="text-zinc-400 text-sm md:text-base">{stat.label}</div>
-          </motion.div>
+            key={i}
+            className="absolute w-2 h-2 bg-amber-500/30 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              y: [0, -50, 0],
+              x: [0, 30, 0],
+              opacity: [0, 1, 0],
+            }}
+            transition={{
+              duration: 3 + Math.random() * 2,
+              repeat: Infinity,
+              delay: Math.random() * 2,
+            }}
+          />
         ))}
       </div>
 
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5 rounded-3xl">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-          backgroundSize: '30px 30px'
-        }} />
+      <div className="max-w-7xl mx-auto px-4 relative">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {stats.map((stat, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, scale: 0.8, rotate: -10 }}
+              whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1, type: 'spring' }}
+              className="relative group"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 to-red-500/20 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-500" />
+              <div className="relative p-8 rounded-3xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50 text-center hover:border-amber-500/50 transition-all duration-500">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3 + index * 0.1, type: 'spring' }}
+                  className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center text-white"
+                >
+                  {stat.icon}
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.5 + index * 0.1 }}
+                >
+                  <div className="text-5xl md:text-6xl font-bold text-white mb-2">
+                    {stat.value}
+                  </div>
+                  <div className="text-zinc-400">{stat.label}</div>
+                </motion.div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
-    </motion.div>
+    </section>
   );
 };
 
-const ContactFormCard = () => {
+// ==================== TESTIMONIALS GRID ====================
+const TestimonialsGrid = () => {
+  const testimonials = [
+    {
+      name: 'Ahmet Yılmaz',
+      project: 'Serafe Residence',
+      text: 'Hayalindeki evi tam olarak istediğim gibi teslim ettiler. Profesyonel ekip, zamanında teslim.',
+      rating: 5,
+    },
+    {
+      name: 'Ayşe Demir',
+      project: 'Modern Renovation',
+      text: 'Mükemmel işçilik, detaylara verilen önem gerçekten takdir edilesi. Kesinlikle tavsiye ederim.',
+      rating: 5,
+    },
+    {
+      name: 'Mehmet Kaya',
+      project: 'Skyline Tower',
+      text: 'Ticari projemizi hayata geçiren en iyi firma. Kalite ve zamanlama konusunda harikalar.',
+      rating: 5,
+    },
+    {
+      name: 'Zeynep Arslan',
+      project: 'Villa Projesi',
+      text: 'Tasarımdan teslimata kadar her aşamada mükemmel iletişim. Sonuç beklentilerimizin çok üzerinde.',
+      rating: 5,
+    },
+  ];
+
+  return (
+    <section className="relative py-24 md:py-32 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-5xl md:text-7xl font-light text-white mb-6">
+            Müşteri <span className="font-semibold bg-gradient-to-r from-amber-500 to-red-500 bg-clip-text text-transparent">Yorumları</span>
+          </h2>
+          <p className="text-xl text-zinc-300 max-w-2xl mx-auto">
+            Mutlu müşterilerimizin geri bildirimleri
+          </p>
+        </motion.div>
+
+        {/* Testimonials Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {testimonials.map((testimonial, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 40, rotate: index % 2 === 0 ? -5 : 5 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: index * 0.1 }}
+              className="relative group"
+            >
+              <div className="relative p-6 rounded-2xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50 hover:border-amber-500/50 transition-all duration-500 h-full">
+                {/* Stars */}
+                <div className="flex gap-1 mb-4">
+                  {[...Array(testimonial.rating)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />
+                  ))}
+                </div>
+
+                {/* Quote */}
+                <p className="text-zinc-300 text-sm mb-6 leading-relaxed line-clamp-4">
+                  "{testimonial.text}"
+                </p>
+
+                {/* Author */}
+                <div>
+                  <div className="text-white font-semibold">{testimonial.name}</div>
+                  <div className="text-zinc-500 text-xs">{testimonial.project}</div>
+                </div>
+
+                {/* Glow Effect */}
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-red-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ==================== CONTACT SECTION ====================
+const ContactSection = () => {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -843,327 +903,263 @@ Not: ${formData.note}`.trim();
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay: 0.3 }}
-      className="relative h-full min-h-[500px]"
-    >
-      <GlassCard className="h-full p-8 rounded-3xl">
-        {submitted ? (
+    <section id="contact" className="relative py-24 md:py-32 overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950">
+      {/* Animated Background */}
+      <div className="absolute inset-0">
+        {[...Array(20)].map((_, i) => (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="h-full flex flex-col items-center justify-center text-center"
-          >
-            <div className="text-6xl mb-4">✓</div>
-            <h3 className="text-white text-2xl font-light mb-2">Teşekkürler</h3>
-            <p className="text-zinc-400">Mesajınız WhatsApp'a gönderildi.<br />En kısa sürede dönüş yapacağız.</p>
-          </motion.div>
-        ) : (
-          <div className="h-full flex flex-col">
-            <div className="mb-6">
-              <h3 className="text-white text-2xl md:text-3xl font-light mb-2">Teklif Al</h3>
-              <p className="text-zinc-400 text-sm">Projeyi konuşalım</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-end space-y-4">
-              <input
-                type="text"
-                placeholder="Adınız"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-5 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 text-sm focus:outline-none focus:border-zinc-600 transition-colors"
-              />
-              <input
-                type="tel"
-                placeholder="Telefon"
-                required
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-5 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 text-sm focus:outline-none focus:border-zinc-600 transition-colors"
-              />
-              <select
-                required
-                value={formData.projectType}
-                onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                className="w-full px-5 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white text-sm focus:outline-none focus:border-zinc-600 transition-colors"
-              >
-                <option value="">Proje Türü</option>
-                <option value="konut">Konut</option>
-                <option value="ticari">Ticari</option>
-                <option value="tadilat">Tadilat</option>
-                <option value="mimari">Mimari Tasarım</option>
-              </select>
-              <textarea
-                placeholder="Notunuz"
-                rows={2}
-                value={formData.note}
-                onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                className="w-full px-5 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 text-sm focus:outline-none focus:border-zinc-600 transition-colors resize-none"
-              />
-              <GradientButton type="submit" disabled={isSubmitting} className="w-full py-4">
-                {isSubmitting ? 'Gönderiliyor...' : 'Gönder'}
-                <Send className="w-4 h-4" />
-              </GradientButton>
-            </form>
-          </div>
-        )}
-      </GlassCard>
-    </motion.div>
-  );
-};
-
-const UnifiedGridSection = () => {
-  return (
-    <section id="contact" className="relative py-24 md:py-32 px-4 overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-          backgroundSize: '50px 50px'
-        }} />
+            key={i}
+            className="absolute w-1 h-1 bg-red-500/30 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              y: [0, -30, 0],
+              x: [0, 20, 0],
+              opacity: [0, 1, 0],
+            }}
+            transition={{
+              duration: 2 + Math.random() * 2,
+              repeat: Infinity,
+              delay: Math.random() * 2,
+            }}
+          />
+        ))}
       </div>
 
-      <div className="max-w-7xl mx-auto relative">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12 md:mb-16"
-        >
-          <h2 className="text-4xl md:text-6xl font-light text-white mb-4">
-            Projelerimiz
-          </h2>
-          <div className="w-24 h-px bg-gradient-to-r from-transparent via-zinc-500 to-transparent mx-auto" />
-        </motion.div>
-
-        {/* 2x2 Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {/* Top Left - Projects */}
-          <div className="bg-zinc-900/30 rounded-3xl overflow-hidden border border-zinc-800/50 backdrop-blur-sm">
-            <ProjectsShowcase />
-          </div>
-
-          {/* Top Right - Testimonials */}
-          <div className="bg-zinc-900/30 rounded-3xl overflow-hidden border border-zinc-800/50 backdrop-blur-sm">
-            <TestimonialsSlider />
-          </div>
-
-          {/* Bottom Left - Stats */}
-          <div className="bg-zinc-900/30 rounded-3xl overflow-hidden border border-zinc-800/50 backdrop-blur-sm">
-            <StatsCard />
-          </div>
-
-          {/* Bottom Right - Contact Form */}
-          <div>
-            <ContactFormCard />
-          </div>
-        </div>
-
-        {/* Contact Info Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
-          className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-4"
-        >
-          <a href="tel:+905551234567" className="flex items-center gap-4 p-6 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-colors group">
-            <Phone className="w-5 h-5 text-zinc-400 group-hover:text-white transition-colors" />
-            <div>
-              <div className="text-zinc-500 text-xs mb-1">Telefon</div>
-              <div className="text-white text-sm">+90 555 123 45 67</div>
-            </div>
-          </a>
-
-          <a
-            href="https://wa.me/905551234567?text=Merhaba%2C%20projem%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-4 p-6 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-colors group"
+      <div className="max-w-7xl mx-auto px-4 relative">
+        <div className="grid lg:grid-cols-2 gap-12">
+          {/* Left Side - Info */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="space-y-8"
           >
-            <MessageCircle className="w-5 h-5 text-zinc-400 group-hover:text-green-500 transition-colors" />
             <div>
-              <div className="text-zinc-500 text-xs mb-1">WhatsApp</div>
-              <div className="text-white text-sm">Hızlı iletişim</div>
+              <h2 className="text-5xl md:text-6xl font-light text-white mb-6">
+                İletişime <span className="font-semibold text-amber-500">Geçin</span>
+              </h2>
+              <p className="text-xl text-zinc-300">
+                Projenizi konuşalım. Size en uygun çözümü sunalım.
+              </p>
             </div>
-          </a>
 
-          <div className="flex items-center gap-4 p-6 rounded-2xl bg-zinc-900/30 border border-zinc-800/50">
-            <MapPin className="w-5 h-5 text-zinc-400" />
-            <div>
-              <div className="text-zinc-500 text-xs mb-1">Konum</div>
-              <div className="text-white text-sm">İstanbul, Türkiye</div>
+            <div className="space-y-6">
+              <a href="tel:+905551234567" className="flex items-center gap-4 p-6 rounded-2xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50 hover:border-amber-500/50 transition-all group">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                  <Phone className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-zinc-400 text-sm mb-1">Telefon</div>
+                  <div className="text-white text-lg font-semibold">+90 555 123 45 67</div>
+                </div>
+              </a>
+
+              <a
+                href="https://wa.me/905551234567?text=Merhaba%2C%20projem%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-4 p-6 rounded-2xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50 hover:border-green-500/50 transition-all group"
+              >
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                  <MessageCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-zinc-400 text-sm mb-1">WhatsApp</div>
+                  <div className="text-white text-lg font-semibold">Hızlı İletişim</div>
+                </div>
+              </a>
+
+              <div className="flex items-center gap-4 p-6 rounded-2xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white">
+                  <MapPin className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-zinc-400 text-sm mb-1">Konum</div>
+                  <div className="text-white text-lg font-semibold">İstanbul, Türkiye</div>
+                </div>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+
+          {/* Right Side - Form */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="relative"
+          >
+            {submitted ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="p-12 rounded-3xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50 text-center"
+              >
+                <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
+                  <Send className="w-10 h-10 text-white" />
+                </div>
+                <h3 className="text-3xl font-light text-white mb-4">Teşekkürler!</h3>
+                <p className="text-zinc-300">
+                  Mesajınız WhatsApp'a gönderildi. En kısa sürede size dönüş yapacağız.
+                </p>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} className="p-8 md:p-12 rounded-3xl bg-zinc-900/50 backdrop-blur-xl border border-zinc-800/50 space-y-6">
+                <h3 className="text-2xl font-light text-white mb-6">Ücretsiz Teklif Alın</h3>
+
+                <input
+                  type="text"
+                  placeholder="Adınız"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-6 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-500/50 transition-colors"
+                />
+                <input
+                  type="tel"
+                  placeholder="Telefon"
+                  required
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="w-full px-6 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-500/50 transition-colors"
+                />
+                <select
+                  required
+                  value={formData.projectType}
+                  onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
+                  className="w-full px-6 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white focus:outline-none focus:border-amber-500/50 transition-colors"
+                >
+                  <option value="">Proje Türü Seçin</option>
+                  <option value="konut">Konut</option>
+                  <option value="ticari">Ticari</option>
+                  <option value="tadilat">Tadilat</option>
+                  <option value="mimari">Mimari Tasarım</option>
+                </select>
+                <textarea
+                  placeholder="Projeniz hakkında kısa bilgi..."
+                  rows={4}
+                  value={formData.note}
+                  onChange={(e) => setFormData({ ...formData, note: e.target.value })}
+                  className="w-full px-6 py-4 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-500/50 transition-colors resize-none"
+                />
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white font-semibold hover:shadow-lg hover:shadow-orange-500/30 transition-all disabled:opacity-50"
+                >
+                  {isSubmitting ? 'Gönderiliyor...' : 'WhatsApp\'a Gönder'}
+                  <Send className="w-5 h-5 inline ml-2" />
+                </button>
+              </form>
+            )}
+          </motion.div>
+        </div>
       </div>
     </section>
   );
 };
 
+// ==================== FOOTER ====================
 const Footer = () => (
-  <footer className="relative py-12 px-4 bg-zinc-950 border-t border-zinc-900">
-    <div className="max-w-6xl mx-auto">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="text-center md:text-left">
-          <h3 className="text-white font-light text-lg mb-1">Premium İnşaat</h3>
-          <p className="text-zinc-500 text-xs">© 2025 Tüm hakları saklıdır</p>
+  <footer className="relative py-16 px-4 bg-zinc-950 border-t border-zinc-900">
+    <div className="max-w-7xl mx-auto">
+      <div className="grid md:grid-cols-4 gap-12 mb-12">
+        {/* Brand */}
+        <div className="md:col-span-2">
+          <h3 className="text-3xl font-light text-white mb-4">Premium <span className="font-semibold text-amber-500">İnşaat</span></h3>
+          <p className="text-zinc-400 mb-6 max-w-md">
+            1995'ten beri lüks inşaat ve mimari projelerde güvenilir partner. Kalite, estetik ve fonksiyonelliği bir araya getiriyoruz.
+          </p>
+          <div className="flex gap-4">
+            <a href="tel:+905551234567" className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 hover:bg-amber-500 hover:text-white transition-all">
+              <Phone className="w-5 h-5" />
+            </a>
+            <a
+              href="https://wa.me/905551234567"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 hover:bg-green-500 hover:text-white transition-all"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </a>
+          </div>
         </div>
 
+        {/* Quick Links */}
+        <div>
+          <h4 className="text-white font-semibold mb-4">Hızlı Linkler</h4>
+          <ul className="space-y-3">
+            <li>
+              <button onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })} className="text-zinc-400 hover:text-amber-500 transition-colors">
+                Projeler
+              </button>
+            </li>
+            <li>
+              <button onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })} className="text-zinc-400 hover:text-amber-500 transition-colors">
+                İletişim
+              </button>
+            </li>
+            <li>
+              <button onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })} className="text-zinc-400 hover:text-amber-500 transition-colors">
+                Teklif Al
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        {/* Services */}
+        <div>
+          <h4 className="text-white font-semibold mb-4">Hizmetler</h4>
+          <ul className="space-y-3">
+            <li className="text-zinc-400">Konut Projeleri</li>
+            <li className="text-zinc-400">Ticari Yapılar</li>
+            <li className="text-zinc-400">Tadilat</li>
+            <li className="text-zinc-400">Mimari Tasarım</li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div className="pt-8 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p className="text-zinc-500 text-sm">© 2025 Premium İnşaat. Tüm hakları saklıdır.</p>
         <div className="flex items-center gap-6">
-          <a href="tel:+905551234567" className="text-zinc-400 hover:text-white text-sm transition-colors">
-            Tel
+          <a href="tel:+905551234567" className="text-zinc-500 hover:text-white text-sm transition-colors">
+            +90 555 123 45 67
           </a>
-          <a
-            href="https://wa.me/905551234567"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-zinc-400 hover:text-green-500 text-sm transition-colors"
-          >
-            WhatsApp
-          </a>
-          <button
-            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-            className="text-zinc-400 hover:text-white text-sm transition-colors"
-          >
-            İletişim
-          </button>
+          <span className="text-zinc-700">|</span>
+          <span className="text-zinc-500 text-sm">İstanbul, Türkiye</span>
         </div>
       </div>
     </div>
   </footer>
 );
 
-const Chatbot = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'bot'; content: string }>>([
-    { role: 'bot', content: 'Merhaba! Size nasıl yardımcı olabilirim?' }
-  ]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  const sendMessage = async () => {
-    if (!input.trim()) return;
-
-    const userMessage = input.trim();
-    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
-    setInput('');
-    setIsLoading(true);
-
-    try {
-      const response = await fetch('/api/chatbot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMessage, history: messages })
-      });
-
-      const data = await response.json();
-      setMessages(prev => [...prev, { role: 'bot', content: data.reply }]);
-    } catch (error) {
-      setMessages(prev => [...prev, { role: 'bot', content: 'Üzgünüm, bir hata oluştu. Lütfen tekrar deneyin.' }]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <>
-      <motion.button
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={() => setIsOpen(true)}
-        className={`fixed bottom-24 md:bottom-6 left-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-zinc-700 to-zinc-800 flex items-center justify-center shadow-lg hover:shadow-zinc-500/30 transition-shadow ${isOpen ? 'hidden' : ''}`}
+// ==================== MOBILE BOTTOM BAR ====================
+const MobileBottomBar = () => (
+  <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 p-4 bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-800/50">
+    <div className="flex items-center justify-center gap-3">
+      <a
+        href="tel:+905551234567"
+        className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30"
       >
-        <MessageCircle className="w-6 h-6 text-white" />
-      </motion.button>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="fixed bottom-24 md:bottom-6 left-6 z-50 w-80 md:w-96"
-          >
-            <GlassCard className="rounded-2xl overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800/50">
-                <h3 className="text-white font-medium text-sm">Asistan</h3>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="text-zinc-400 hover:text-white transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="h-80 overflow-y-auto p-4 space-y-3">
-                {messages.map((msg, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                  >
-                    <div
-                      className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm ${
-                        msg.role === 'user'
-                          ? 'bg-zinc-700 text-white rounded-br-md'
-                          : 'bg-zinc-800/50 text-zinc-300 rounded-bl-md'
-                      }`}
-                    >
-                      {msg.content}
-                    </div>
-                  </motion.div>
-                ))}
-                {isLoading && (
-                  <div className="flex justify-start">
-                    <div className="bg-zinc-800/50 px-3 py-2 rounded-2xl rounded-bl-md">
-                      <div className="flex gap-1">
-                        <div className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce" />
-                        <div className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce delay-100" />
-                        <div className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce delay-200" />
-                      </div>
-                    </div>
-                  </div>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-
-              <div className="p-4 border-t border-zinc-800/50">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Mesajınız..."
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-                    className="flex-1 px-3 py-2 rounded-xl bg-zinc-800/50 border border-zinc-700/50 text-white placeholder:text-zinc-500 text-sm focus:outline-none focus:border-zinc-600"
-                  />
-                  <GradientButton onClick={sendMessage} className="px-4">
-                    <Send className="w-4 h-4" />
-                  </GradientButton>
-                </div>
-              </div>
-            </GlassCard>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
+        <Phone className="w-6 h-6" />
+      </a>
+      <a
+        href="https://wa.me/905551234567?text=Merhaba%2C%20projem%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center text-white shadow-lg shadow-green-500/30 scale-110"
+      >
+        <MessageCircle className="w-7 h-7" />
+      </a>
+      <button
+        onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+        className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/30"
+      >
+        <Send className="w-6 h-6" />
+      </button>
+    </div>
+  </div>
+);
